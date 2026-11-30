@@ -40,8 +40,8 @@ Les profils et custom formats créés à la main ne sont jamais supprimés ni mo
 Radarr et Sonarr classent d'abord par qualité, puis par score. Pour que la langue passe avant la
 résolution, le 1080p et le 2160p sont dans le même groupe : c'est le score qui décide. Les scores de
 langue s'additionnent quand un titre porte plusieurs étiquettes (`VFF.VFQ`, `FRENCH.VFF`...).
-MULTi est donc placé au-dessus de la somme de tous les scores VF qui peuvent se cumuler, du plus
-grand groupe de release française (1950) et du bonus 4K.
+MULTi est donc placé au-dessus de la somme de tous les scores VF qui peuvent se cumuler et du
+bonus 4K.
 
 | Élément | `FR HD-UHD` | `FR Anime` |
 |---|---|---|
@@ -55,7 +55,7 @@ grand groupe de release française (1950) et du bonus 4K.
 | `VF only` : VF seule, sans MULTi ni sous-titres FR (format local) | non utilisé | -10000 |
 | VO seule | 0 | 0 |
 | Bonus 2160p (format `2160p Bonus`) | 100 | 0 |
-| Groupes de release FR (tiers) | jusqu'à 1950 | non utilisés |
+| Groupes de release FR (tiers) | non utilisés | non utilisés |
 | `LQ`, `FR LQ`, `BR-DISK`, `Upscaled`, DV sans repli HDR10 | -10000 | -10000 |
 | Règle de mise à niveau (`until_score`) | 4800 | 10000 |
 
@@ -72,15 +72,19 @@ grand groupe de release française (1950) et du bonus 4K.
   titre qui porte aussi une VF France (VFF, TRUEFRENCH, VF2, VFI, VOF) n'est pas touché : `MULTi.VFF.VFQ`,
   `MULTi.VFI.VFQ`, `MULTi.VFF.VFB` et `TRUEFRENCH.VFQ` restent acceptés, et `VF2` (qui regroupe les deux
   doublages) aussi. `MULTi.FRENCH` seul n'est pas banni (souvent de la VFF en pratique).
-- `FRENCH` seul (4800) et VFF (5000) sont quasi équivalents : un groupe de release (jusqu'à 1950)
-  peut les inverser. L'écart garanti de plus de 2050 ne vaut qu'entre les paliers MULTi, VF
-  et VOSTFR/VO.
+- Les groupes de release ne sont pas notés : leur bonus (jusqu'à 1950) passait avant la taille et
+  faisait prendre des encodes lourds (ex. un BluRay 1080p de 10 Go devant une 4K de 5,8 Go).
+  Dans `FR HD-UHD`, `reset_unmatched_scores` remet à 0 tout format qui n'est pas noté dans
+  `recyclarr.yml` : un score ajouté à la main dans Radarr ou Sonarr est écrasé au sync suivant.
 - Un titre contenant MULTi n'est jamais compté comme `FRENCH` seul (`MULTi.FRENCH`, `MULTi-FRENCH`,
   `FRENCH.MULTi`, `MULTi_FRENCH`).
 - Les tailles minimales sont volontairement basses (15 Mo/min en 2160p, 5 Mo/min en 1080p) : les minimums des guides TRaSH rejetaient les encodes « 4KLight » et « HDLight ».
-- Tailles préférées (`preferred`) : dans Radarr, 95 Mo/min en 2160p et 60 Mo/min en 1080p, sous les
-  plafonds. Dans Sonarr, elles sont égales aux minimums (15 et 5 Mo/min). Sonarr choisit la release
-  la plus proche de `durée × preferred` (`CompareSize` dans `DownloadDecisionComparer.cs`) : avec un
+- Plafond 4K de Radarr : 45 Mo/min (environ 5,3 Go pour 2 h, 6 Go pour 2 h 17). Une 4K plus
+  lourde est rejetée et c'est un 1080p qui est pris. Si le 1080p atteint `until_score`, il n'est
+  plus remplacé par une 4K. Les plafonds 1080p (85 Mo/min) et ceux de Sonarr (125 et 85 Mo/min)
+  ne changent pas.
+- Tailles préférées (`preferred`) : égales aux minimums (15 et 5 Mo/min) dans Radarr et Sonarr.
+  Les deux applis choisissent la release la plus proche de `durée × preferred` (`CompareSize` dans `DownloadDecisionComparer.cs`) : avec un
   `preferred` bas, la plus légère gagne. Cette comparaison passe en dernier, après la qualité, le
   score, le protocole, l'indexeur et les pairs, et arrondit à 200 Mo : elle ne départage que les
   releases à égalité sur tout le reste.
