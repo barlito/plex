@@ -4,7 +4,8 @@
 # sits above any VF sum. FR HD-UHD: MULTi > VF > FRENCH > VOSTFR/VO, Quebec or Belgian
 # dubs (VFQ, VQ, VFB) without a France-French tag are banned. FR Anime: MULTi and VOSTFR score the same (VO Audio),
 # VF-only is rejected. until_score stops upgrades once a VF (FR HD-UHD) or any
-# acceptable VO (FR Anime) is on disk. Sonarr preferred == min: lightest wins at equal score.
+# acceptable VO (FR Anime) is on disk. preferred == min: lightest wins at equal score.
+# No release group scores: a group bonus outranks size and grabs heavy encodes.
 
 radarr:
     movies:
@@ -13,22 +14,25 @@ radarr:
         delete_old_custom_formats: false
 
         # Low minimums on purpose: "4KLight"/"HDLight" encodes fall below the guide's minimums.
+        # 2160p max 45 MB/min (~5.3 GB for 2h): heavier 4K is rejected and a 1080p wins instead.
         quality_definition:
             type: movie
             qualities:
-                - { name: WEBDL-2160p, min: 15, max: 125, preferred: 95 }
-                - { name: WEBRip-2160p, min: 15, max: 125, preferred: 95 }
-                - { name: Bluray-2160p, min: 15, max: 125, preferred: 95 }
-                - { name: HDTV-2160p, min: 15, max: 125, preferred: 95 }
-                - { name: WEBDL-1080p, min: 5, max: 85, preferred: 60 }
-                - { name: WEBRip-1080p, min: 5, max: 85, preferred: 60 }
-                - { name: Bluray-1080p, min: 5, max: 85, preferred: 60 }
-                - { name: HDTV-1080p, min: 5, max: 85, preferred: 60 }
+                - { name: WEBDL-2160p, min: 15, max: 45, preferred: 15 }
+                - { name: WEBRip-2160p, min: 15, max: 45, preferred: 15 }
+                - { name: Bluray-2160p, min: 15, max: 45, preferred: 15 }
+                - { name: HDTV-2160p, min: 15, max: 45, preferred: 15 }
+                - { name: WEBDL-1080p, min: 5, max: 85, preferred: 5 }
+                - { name: WEBRip-1080p, min: 5, max: 85, preferred: 5 }
+                - { name: Bluray-1080p, min: 5, max: 85, preferred: 5 }
+                - { name: HDTV-1080p, min: 5, max: 85, preferred: 5 }
 
         quality_profiles:
             - name: FR HD-UHD
               score_set: french-multi-vf
               min_format_score: 0
+              reset_unmatched_scores:
+                  enabled: true
               upgrade:
                   allowed: true
                   until_quality: Bluray|WEB 1080p-2160p
@@ -92,10 +96,6 @@ radarr:
                 - trash_id: 59f7ab9ff64d0026b011b985b1cc8670 # [Unwanted] Unwanted Formats French
                   assign_scores_to:
                       - name: FR HD-UHD
-                - trash_id: 12a919c8a5e2342db6e9c0b4e3c0756e # [Release Groups] French
-                  select_all: true
-                  assign_scores_to:
-                      - name: FR HD-UHD
                 - trash_id: 7fc2751eef7e6bdc70b74136e5e35c76 # [HDR Formats] DV (w/o HDR fallback)
                   assign_scores_to:
                       - name: FR HD-UHD
@@ -123,6 +123,8 @@ sonarr:
             - name: FR HD-UHD
               score_set: french-multi-vf
               min_format_score: 0
+              reset_unmatched_scores:
+                  enabled: true
               upgrade:
                   allowed: true
                   until_quality: Bluray|WEB 1080p-2160p
@@ -207,10 +209,6 @@ sonarr:
                   assign_scores_to:
                       - name: FR HD-UHD
                       - name: FR Anime
-                - trash_id: 9fa0bf3c8f8f00154431c3323a29eef2 # [Release Groups] French
-                  select_all: true
-                  assign_scores_to:
-                      - name: FR HD-UHD
                 - trash_id: d776a1ea912a117d66d83b880ff2055d # [HDR Formats] DV (w/o HDR fallback)
                   assign_scores_to:
                       - name: FR HD-UHD
