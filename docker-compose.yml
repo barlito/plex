@@ -25,7 +25,7 @@ services:
     # download-dir must be /downloads/incoming, never Radarr's root folder. It is
     # only settable in transmission/config/settings.json: see docs/TRANSMISSION_SETUP.md.
     transmission:
-        image: lscr.io/linuxserver/transmission:4.1.4
+        image: lscr.io/linuxserver/transmission:4.1.5
         environment:
             - PUID=1000
             - PGID=1000
@@ -50,7 +50,7 @@ services:
             - traefik_traefik_proxy
 
     plex:
-        image: lscr.io/linuxserver/plex:1.43.5
+        image: lscr.io/linuxserver/plex:1.43.6
         hostname: KS-6 Plex New
         ports:
             - "32400:32400/tcp"
@@ -98,7 +98,7 @@ services:
 
     # Same /downloads mount as Transmission so imports are hardlinks.
     radarr:
-        image: lscr.io/linuxserver/radarr:7.0.3
+        image: lscr.io/linuxserver/radarr:7.1.2
         environment:
             - PUID=1000
             - PGID=1000
@@ -169,7 +169,7 @@ services:
 
     # Must see the library at the same paths as Radarr/Sonarr.
     bazarr:
-        image: lscr.io/linuxserver/bazarr:1.6.2
+        image: lscr.io/linuxserver/bazarr:1.6.3
         environment:
             - PUID=1000
             - PGID=1000
@@ -212,7 +212,7 @@ services:
             - traefik_traefik_proxy
 
     emby:
-        image: lscr.io/linuxserver/emby:4.10.2
+        image: lscr.io/linuxserver/emby:4.10.3
         environment:
             - PUID=1000
             - PGID=1000
