@@ -144,11 +144,13 @@ services:
             - traefik_traefik_proxy
 
     prowlarr:
-        image: lscr.io/linuxserver/prowlarr:3.1.0
+        image: lscr.io/linuxserver/prowlarr:3.2.1
         environment:
             - PUID=1000
             - PGID=1000
             - TZ=Europe/Paris
+            # C411 (Cloudflare) aborts .NET HTTP/2 requests with COMPRESSION_ERROR; force HTTP/1.1.
+            - DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_HTTP2SUPPORT=false
         volumes:
             - ./prowlarr/config:/config
         deploy:
